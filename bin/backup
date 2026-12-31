@@ -1,3 +1,15 @@
 #!/usr/bin/env bash
 
 set -e
+
+cd "$HOME/backup/github"
+gh repo list --limit 1000 --json name|jq -r '.[].name'|while read REPO
+do
+  echo "=== $REPO ==="
+  if [ -e "$REPO" ]
+  then
+    cd "$REPO" && git pull --rebase && cd ..
+  else
+    git clone "git@github.com:jakutis/$REPO"
+  fi
+done
